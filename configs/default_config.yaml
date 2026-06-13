@@ -1,0 +1,85 @@
+# 默认训练配置——电商客服SFT微调项目
+# 基座模型: Qwen3-8B | 框架: TRL + PEFT + DeepSpeed ZeRO-2
+# 适用场景: 3090/4090单卡, 兼容QLoRA 4bit量化
+
+model:
+  name_or_path: "Qwen/Qwen2.5-7B-Instruct"  # Qwen3-8B发布后替换路径
+  trust_remote_code: true
+  use_flash_attention_2: true
+
+# ==================== LoRA配置 ====================
+lora:
+  r: 16                          # LoRA rank (消融实验变量: 4/16/64)
+  lora_alpha: 32                 # LoRA alpha, 通常为 r*2
+  lora_dropout: 0.05             # dropout防止过拟合
+  target_modules:                # 消融实验变量
+    - "q_proj"
+    - "v_proj"
+    # 实验组2: 增加 k_proj, o_proj, gate_proj, up_proj, down_proj
+  task_type: "CAUSAL_LM"
+
+# ==================== QLoRA量化配置 ====================
+qlora:
+  enabled: false                 # 启用时设为true (消融实验变量)
+  load_in_4bit: true
+  bnb_4bit_compute_dtype: "float16"
+  bnb_4bit_quant_type: "nf4"
+  bnb_4bit_use_double_quant: true
+
+# ==================== 训练超参数 ====================
+training:
+  output_dir: "./experiments/checkpoints/sft"
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  per_device_eval_batch_size: 4
+  gradient_accumulation_steps: 4        # 有效batch_size = 4*4 = 16
+  learning_rate: 2.0e-4
+  warmup_ratio: 0.03
+  lr_scheduler_type: "cosine"
+  logging_steps: 10
+  save_steps: 200
+  eval_steps: 200
+  save_total_limit: 3
+  fp16: true
+  bf16: false
+  gradient_checkpointing: true
+  optim: "adamw_torch"
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  dataloader_num_workers: 4
+  remove_unused_columns: false
+  report_to: "tensorboard"              # 可选: wandb
+
+# ==================== DeepSpeed ZeRO-2 ====================
+deepspeed:
+  zero_optimization:
+    stage: 2
+    offload_optimizer:
+      device: "cpu"
+      pin_memory: true
+    allgather_bucket_size: 5e8
+    reduce_bucket_size: 5e8
+  fp16:
+    enabled: true
+  gradient_clipping: 1.0
+
+# ==================== 数据配置 ====================
+data:
+  sft_train_path: "./data/processed/ecd/train_all_sft.json"
+  sft_eval_path: "./data/processed/ecd/valid_sft.json"
+  max_seq_length: 1024
+  prompt_template: |-
+    <|im_start|>system
+    你是一个专业、耐心、有温度的电啇客服助手，你需要准确回答用户关于退换货、物流查询、商品咨询、售后投诉等问题。回答要求：政策准确、语气亲切、给出可执行方案。<|im_end|>
+    <|im_start|>user
+    {instruction}
+    补充信息：{input}<|im_end|>
+    <|im_start|>assistant
+    {output}<|im_end|>
+
+# ==================== 实验追踪 ====================
+experiment:
+  name: "ecommerce_cs_sft_base"
+  seed: 42
+  log_dir: "./experiments/logs"
+  result_dir: "./experiments/results"

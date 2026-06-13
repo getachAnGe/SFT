@@ -1,0 +1,20 @@
+# SFT vs SFT+DPO 全量对比实验配置
+
+experiment_name: "sft_vs_sft_dpo"
+
+models:
+  - name: "sft_only"
+    path: "./experiments/checkpoints/sft/best_model"
+  - name: "sft_dpo"
+    path: "./experiments/checkpoints/dpo/best_model"
+
+evaluation:
+  test_set: "./data/processed/ecd/test_sft.json"
+  metrics:
+    - "accuracy"                  # 问答准确率
+    - "win_rate"                  # 用户偏好胜率
+    - "politeness_score"          # 话术礼貌度
+    - "completeness_score"        # 问题解决完整性
+    - "repetition_rate"           # 重复话术概率
+    - "irrelevant_rate"           # 答非所问概率
+  output_report: "./experiments/results/sft_vs_dpo_report.json"

@@ -1,0 +1,35 @@
+# LoRA Rank 消融实验配置
+# 实验目的: 固定所有参数, 仅改变rank值, 验证不同rank对客服问答效果的影响
+
+experiment_name: "rank_ablation"
+
+fixed_params:
+  target_modules: ["q_proj", "v_proj"]
+  num_train_epochs: 3
+  fp16: true
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+
+variables:
+  - name: "rank_4"
+    lora_r: 4
+    lora_alpha: 8
+    output_dir: "./experiments/checkpoints/rank_4"
+  - name: "rank_16"
+    lora_r: 16
+    lora_alpha: 32
+    output_dir: "./experiments/checkpoints/rank_16"
+  - name: "rank_64"
+    lora_r: 64
+    lora_alpha: 128
+    output_dir: "./experiments/checkpoints/rank_64"
+
+evaluation:
+  metrics:
+    - "train_loss_convergence"    # 训练loss收敛效果
+    - "epoch_time_minutes"        # 单轮训练耗时
+    - "gpu_memory_gb"             # 显存占用 (GB)
+    - "accuracy"                  # 客服问答准确率
+    - "fluency_score"             # 回复流畅度 (1-5分)
+  test_set: "./data/processed/ecd/test_sft.json"
+  output_report: "./experiments/results/rank_ablation_report.json"

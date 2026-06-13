@@ -1,0 +1,27 @@
+# DPO Beta超参消融实验配置
+
+experiment_name: "dpo_beta_ablation"
+
+fixed_params:
+  sft_model_path: "./experiments/checkpoints/sft/best_model"
+  num_train_epochs: 1
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 5.0e-5
+  fp16: true
+
+variables:
+  - beta: 0.05
+    output_dir: "./experiments/checkpoints/dpo_beta_005"
+  - beta: 0.1
+    output_dir: "./experiments/checkpoints/dpo_beta_01"
+  - beta: 0.3
+    output_dir: "./experiments/checkpoints/dpo_beta_03"
+
+evaluation:
+  metrics:
+    - "alignment_score"           # 对齐效果
+    - "diversity_decay"           # 回复多样性衰减
+    - "over_alignment_risk"       # 过对齐风险
+    - "overall_quality"           # 整体问答质量
+  output_report: "./experiments/results/dpo_beta_report.json"

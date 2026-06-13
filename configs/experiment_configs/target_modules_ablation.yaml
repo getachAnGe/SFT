@@ -1,0 +1,29 @@
+# LoRA Target Modules 消融实验配置
+# 实验目的: 固定rank=16, 对比不同训练层选择对客服场景的影响
+
+experiment_name: "target_modules_ablation"
+
+fixed_params:
+  lora_r: 16
+  lora_alpha: 32
+  num_train_epochs: 3
+  fp16: true
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+
+variables:
+  - name: "attn_only"
+    target_modules: ["q_proj", "v_proj"]
+    output_dir: "./experiments/checkpoints/target_attn_only"
+  - name: "all_linear"
+    target_modules: ["q_proj", "v_proj", "k_proj", "o_proj", "gate_proj", "up_proj", "down_proj"]
+    output_dir: "./experiments/checkpoints/target_all_linear"
+
+evaluation:
+  metrics:
+    - "train_speed"               # 训练速度 (samples/sec)
+    - "gpu_memory_gb"             # 显存消耗
+    - "loss_convergence"          # loss收敛
+    - "accuracy"                  # 问答准确率
+    - "overfitting_risk"          # 过拟合风险 (train/eval loss gap)
+  output_report: "./experiments/results/target_modules_report.json"

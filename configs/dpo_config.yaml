@@ -1,0 +1,29 @@
+# DPO训练配置
+dpo:
+  output_dir: "./experiments/checkpoints/dpo"
+  sft_model_path: "./experiments/checkpoints/sft/best_model"
+  num_train_epochs: 1
+  per_device_train_batch_size: 2
+  per_device_eval_batch_size: 2
+  gradient_accumulation_steps: 8
+  learning_rate: 5.0e-5
+  warmup_ratio: 0.1
+  lr_scheduler_type: "cosine"
+  logging_steps: 10
+  save_steps: 200
+  eval_steps: 100
+  save_total_limit: 2
+  fp16: true
+  gradient_checkpointing: true
+  optim: "adamw_torch"
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  max_length: 1024
+  max_prompt_length: 512
+  beta: 0.1                       # DPO核心超参 (消融实验变量: 0.05/0.1/0.3)
+  loss_type: "sigmoid"            # DPO loss类型
+  remove_unused_columns: false
+
+dpo_data:
+  train_path: "./data/processed/ecd/train_all_dpo.json"
+  eval_path: "./data/processed/ecd/valid_dpo.json"

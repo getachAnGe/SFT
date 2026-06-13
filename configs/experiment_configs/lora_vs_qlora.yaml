@@ -1,0 +1,34 @@
+# LoRA vs QLoRA 量化对照实验配置
+
+experiment_name: "lora_vs_qlora"
+
+fixed_params:
+  lora_r: 16
+  lora_alpha: 32
+  target_modules: ["q_proj", "v_proj"]
+  num_train_epochs: 3
+  per_device_train_batch_size: 4
+  gradient_accumulation_steps: 4
+
+variables:
+  - name: "fp16_lora"
+    fp16: true
+    qlora_enabled: false
+    output_dir: "./experiments/checkpoints/lora_fp16"
+  - name: "4bit_qlora"
+    fp16: false
+    qlora_enabled: true
+    load_in_4bit: true
+    bnb_4bit_compute_dtype: "float16"
+    bnb_4bit_quant_type: "nf4"
+    bnb_4bit_use_double_quant: true
+    output_dir: "./experiments/checkpoints/qlora_4bit"
+
+evaluation:
+  metrics:
+    - "gpu_memory_gb"
+    - "train_speed"
+    - "accuracy"
+    - "factual_accuracy"
+    - "fluency_score"
+  output_report: "./experiments/results/lora_vs_qlora_report.json"

@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+dist/
+build/
+
+# 实验输出
+experiments/checkpoints/
+experiments/logs/
+experiments/results/
+
+# 数据
+data/raw/
+
+# IDE
+.vscode/
+.idea/
+
+# 环境
+.env
+venv/
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db

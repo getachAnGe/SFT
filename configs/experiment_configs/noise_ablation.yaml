@@ -1,0 +1,23 @@
+# DPO噪声数据影响实验配置
+
+experiment_name: "noise_ablation"
+
+fixed_params:
+  sft_model_path: "./experiments/checkpoints/sft/best_model"
+  num_train_epochs: 1
+  beta: 0.1
+  fp16: true
+
+variables:
+  - noise_ratio: 0.10
+    output_dir: "./experiments/checkpoints/dpo_noise_10"
+  - noise_ratio: 0.30
+    output_dir: "./experiments/checkpoints/dpo_noise_30"
+
+evaluation:
+  clean_baseline_path: "./experiments/checkpoints/dpo/best_model"
+  metrics:
+    - "accuracy_decay"
+    - "quality_degradation"
+    - "alignment_failure_rate"
+  output_report: "./experiments/results/noise_ablation_report.json"
